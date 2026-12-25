@@ -5,6 +5,7 @@
 | [Thesis](Thesis) | Thesis documents in Thai. `Thesis.docx` is the combined draft (May 2024). The separate chapter files are newer (January 2025). |
 | [Constraint Ja](Constraint%20Ja) | Result images for the relocation problem |
 | [Job Assignment](Job%20Assignment) | Result images for the normal job assignment problem |
+| [README Images](README%20Images) | Diagrams and plots from the original README, which were only stored as GitHub attachments |
 | [Runtime Experiments](Runtime%20Experiments) | Numba JIT timing test, not used in the final algorithm |
 | [Progress Report](Progress%20Report) | Progress report (November 2023) |
 | [Poster](Poster) | Project poster (April 2024) |
