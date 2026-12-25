@@ -12,6 +12,7 @@ This is my Bachelor thesis in Computer Engineering at King Mongkut's University 
 - [Factorial Experiment](#factorial-experiment)
 - [Conclusion](#conclusion)
 - [Known limitations](#known-limitations)
+- [Exact solution](#exact-solution)
 - [Repository structure](#repository-structure)
 - [How to run](#how-to-run)
 - [References](#references)
@@ -464,11 +465,13 @@ Within the tested range, a low crossover rate, a high mutation rate and a low el
 - Replacing `deepcopy` with list comprehension had a much larger effect on the execution time than any of the parameters.
 
 # Known limitations
-- **Crossover in the relocation problem:** The offspring are created again from the parents for every gene, so at most the last swap is kept. In a test, about 95% of the offspring were identical to a parent. This is likely why the crossover rate has no effect on the fitness.
-- **Capacity in the relocation problem:** The crossover checks the capacity of the wrong job, so a solution can sometimes exceed the capacity of a job. This happened in 3 of 9 test runs.
+- **Results from before the crossover fix:** The images, runtimes and factorial experiment for the relocation problem were made with an earlier version of the genetic algorithm. In that version the crossover kept at most one swap, and a solution could exceed the capacity of a job. Both are fixed in the code, but the experiments have not been run again yet. This is likely why the crossover rate has no effect on the fitness in the factorial experiment.
 - **Branch and Bound for the relocation problem:** It does not cut branches using a bound yet, so it explores every feasible combination.
 - **Assignment order:** Promotion type and seniority are part of the data, but the algorithms in this repository do not use them yet.
 - **Data:** All experiments use randomly generated data, not real prosecutor data.
+
+# Exact solution
+[ExactSolver.py](Genetic%20Algorithm/Constraint%20Job%20Assignment/ExactSolver.py) finds the optimal solution of the relocation problem, to show how close the genetic algorithm gets. Each free place in a job is treated as one slot, which turns the problem into a normal job assignment problem that `scipy` can solve exactly. Like the genetic algorithm, it does not use the promotion type or the seniority.
 
 # Repository structure
 | Folder | Content |
@@ -485,7 +488,7 @@ The original working repositories are [ProjectI](https://github.com/mooorkey/Pro
 # How to run
 The scripts need Python 3.10 or newer. The factorial experiment notebook needs Python 3.12 or newer.
 ```
-pip install numpy matplotlib pandas notebook
+pip install numpy scipy matplotlib pandas notebook
 ```
 Run each script from its own folder:
 ```
@@ -500,6 +503,7 @@ python PerformanceTest.py   # execution time vs. input size
 ```
 cd "Genetic Algorithm/Constraint Job Assignment"
 python PerformanceTest.py   # runs 1 to 100 workers, takes several minutes
+python -m unittest test_relocation   # tests for the genetic algorithm and the exact solver
 ```
 
 # References
