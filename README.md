@@ -237,35 +237,47 @@ def fitness_function(individual :Individual) -> tuple[int, float]:
     return objective, fitness
 ```
 #### Result
-With a bigger population and a variety of assignments, if we do not keep and preserve the elite chromosome, the elite chromosome could be modified and get worse, so it is best to keep the elite one.
-<p align='center'>
-	<img width="600" alt="image" src="https://github.com/user-attachments/assets/fdecbac2-2b6c-4dc7-8870-4a38811d3521">
+Without elitism, the best chromosome of a generation can be lost in the next one. With 13 workers, the run without elitism never reached the optimal fitness of 0.987 (its best was 0.956). With 20% elitism it reached the optimum in generation 83 and kept it.
+<p align="center">
+  <img width="900" alt="Without and with elitism, 13 workers" src="thesis/New%20Results/elitism%20comparison%2013%20workers.png">
 </p>
 <p align="center">
-	<em>Not Keeping Elitsm</em>
+	<em>Without and with elitism, 13 workers</em>
 </p>
 
-<p align='center'>
-	<img width="600" alt="image" src="https://github.com/user-attachments/assets/e9ea1125-1930-42b5-8840-d620974aa9d0">	
-</p>
+With 100 workers, the best fitness reached 0.993 in generation 7,483, which is the optimal solution.
 <p align="center">
-	<em>Keeping Elitsm</em>
-</p>
-
-With 100 workers, the best fitness reached 0.989 (objective 2967 of 3000) at generation 4508 and did not improve in the remaining generations up to 10,000.
-<p align="center">
-  <img width="500" alt="100 workers, 10,000 generations" src="thesis/Constraint%20Ja/100%20optimal.png">
+  <img width="600" alt="100 workers, 10,000 generations" src="thesis/New%20Results/convergence%20100%20workers.png">
 </p>
 <p align="center">
 	<em>100 workers, 10,000 generations</em>
 </p>
 
-With 1000 workers, 300 generations took about 442 seconds and only reached a fitness of 0.570. The fitness was still increasing, so larger problems need more generations.
+With 1000 workers, 2,000 generations only reached a fitness of 0.791, while the optimum is 0.981. The fitness was still increasing, so larger problems need more generations.
 <p align="center">
-  <img width="500" alt="1000 workers, 300 generations" src="thesis/Constraint%20Ja/1000%20test.png">
+  <img width="600" alt="1000 workers, 2,000 generations" src="thesis/New%20Results/convergence%201000%20workers.png">
 </p>
 <p align="center">
-	<em>1000 workers, 300 generations</em>
+	<em>1000 workers, 2,000 generations</em>
+</p>
+
+#### Compared with the optimal solution
+The optimal solution comes from the [exact solver](#exact-solution). Each value is the average of 5 random data sets. No solution exceeded the capacity of a job.
+
+| Workers | Optimal fitness | GA, 1,000 generations | Gap | GA, 5,000 generations | Gap |
+|---|---|---|---|---|---|
+| 25 | 0.9941 | 0.9915 | 0.27% | 0.9941 | 0.00% |
+| 50 | 0.9975 | 0.9832 | 1.43% | 0.9975 | 0.00% |
+| 100 | 0.9955 | 0.9555 | 4.02% | 0.9945 | 0.09% |
+| 200 | 0.9953 | 0.9097 | 8.61% | 0.9860 | 0.94% |
+| 300 | 0.9932 | 0.8661 | 12.80% | 0.9755 | 1.79% |
+| 500 | 0.9910 | 0.7971 | 19.57% | 0.9519 | 3.95% |
+
+<p align="center">
+  <img width="600" alt="Genetic algorithm compared with the optimal solution" src="thesis/New%20Results/ga%20compared%20with%20optimal.png">
+</p>
+<p align="center">
+	<em>Genetic algorithm compared with the optimal solution</em>
 </p>
 
 # Runtime Optimization
@@ -411,8 +423,9 @@ The execution time at 100 workers, with the same test parameters (50 jobs, 30 pr
 | `deepcopy` | ~917 s | 1x |
 | [First list comprehension version](thesis/Constraint%20Ja/project%20list%20comprehension%20500.png) | ~19.6 s | ~47x |
 | Optimized version | ~2.7 s | **~340x** |
+| Current version, after the crossover fix | 0.43 s | |
 
-The runs may not all have been made on the same computer, so the speedup is approximate.
+The first three runs may not all have been made on the same computer, so the speedup is approximate. The current version was measured later on another setup and copies each parent once per crossover instead of once per gene.
 
 # Factorial Experiment
 The genetic algorithm has parameters that must be chosen. This experiment measures how much each of them affects the fitness and the execution time.
@@ -425,11 +438,11 @@ The genetic algorithm has parameters that must be chosen. This experiment measur
 | Elite percentage | 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 |
 | Data size (workers = jobs) | 50, 100, 150, 200 |
 
-Every combination was run once, 864 runs in total, with a population of 10, 1000 generations and 30 preferences per worker. The final fitness is the average fitness of the last generation. The results are in [ga_experiment_results_final.csv](Genetic%20Algorithm/Constraint%20Job%20Assignment/factorial_design_result/ga_experiment_results_final.csv).
+Every combination was run on 3 random data sets, 2,592 runs in total, with a population of 10, 1000 generations and 30 preferences per worker. The final fitness is the average fitness of the last generation. The results are in [experiment_results](Genetic%20Algorithm/Constraint%20Job%20Assignment/experiment_results).
 
 ### Effect on fitness
 <p align="center">
-  <img width="900" alt="Factorial Effect on Fitness" src="thesis/Constraint%20Ja/factorial%20effect%20for%20fitness.png">
+  <img width="900" alt="Factorial Effect on Fitness" src="thesis/New%20Results/factorial%20effect%20on%20fitness.png">
 </p>
 <p align="center">
 	<em>Factorial Effect on Fitness</em>
@@ -437,7 +450,7 @@ Every combination was run once, 864 runs in total, with a population of 10, 1000
 
 ### Effect on execution time
 <p align="center">
-  <img width="900" alt="Factorial Effect on Execution Time" src="thesis/Constraint%20Ja/factorial%20effect%20for%20time.png">
+  <img width="900" alt="Factorial Effect on Execution Time" src="thesis/New%20Results/factorial%20effect%20on%20execution%20time.png">
 </p>
 <p align="center">
 	<em>Factorial Effect on Execution Time</em>
@@ -448,24 +461,26 @@ Averages over all runs, when each factor goes from 0.3 to 0.8:
 
 | Factor | Fitness | Execution time |
 |---|---|---|
-| Crossover rate | 0.884 → 0.884 | 3.95 s → 12.59 s |
-| Mutation rate | 0.861 → 0.898 | 7.97 s → 8.66 s |
-| Elite percentage | 0.916 → 0.821 | 14.03 s → 2.81 s |
+| Crossover rate | 0.891 → 0.903 | 1.73 s → 3.12 s |
+| Mutation rate | 0.876 → 0.911 | 1.63 s → 2.81 s |
+| Elite percentage | 0.925 → 0.839 | 3.67 s → 0.92 s |
 
-- **Crossover rate** does not change the fitness, but makes the algorithm slower. See [Known limitations](#known-limitations) for the likely reason.
-- **Mutation rate** improves the fitness for almost no extra time, and matters more as the data size grows.
+- **Crossover rate** improves the fitness a little, but makes the algorithm slower.
+- **Mutation rate** improves the fitness more, and matters more as the data size grows. It also takes more time.
 - **Elite percentage** is a trade-off. Keeping more elites is faster, but the fitness drops because fewer new solutions are created.
-- **Data size** has the largest effect. The average fitness drops from 0.956 at 50 workers to 0.821 at 200 workers with the same number of generations.
+- **Data size** has the largest effect. The average fitness drops from 0.959 at 50 workers to 0.841 at 200 workers with the same number of generations.
 
-Within the tested range, a low crossover rate, a high mutation rate and a low elite percentage give the best balance.
+The best average fitness came from a crossover rate of 0.8, a mutation rate of 0.8 and an elite percentage of 0.3. All three are at the edge of the tested range, so better values may lie outside it.
 
 # Conclusion
 - **Branch and Bound** finds the optimal solution, but the execution time grows exponentially. In the relocation problem, 11 workers with 5 preferences already took more than an hour.
 - **Genetic Algorithm** handles hundreds of workers and can be stopped at any time, but it does not guarantee the optimal solution. The quality depends on the number of generations and the parameters.
+- **The exact solver** is better and faster than the genetic algorithm when job capacity is the only constraint: about 0.5 seconds for 500 workers.
 - Replacing `deepcopy` with list comprehension had a much larger effect on the execution time than any of the parameters.
 
 # Known limitations
-- **Results from before the crossover fix:** The images, runtimes and factorial experiment for the relocation problem were made with an earlier version of the genetic algorithm. In that version the crossover kept at most one swap, and a solution could exceed the capacity of a job. Both are fixed in the code, but the experiments have not been run again yet. This is likely why the crossover rate has no effect on the fitness in the factorial experiment.
+- **Older results:** The Branch and Bound runtimes, the normal job assignment results and the first three runtimes in [Runtime Optimization](#runtime-optimization) were recorded during development, possibly on another computer. The relocation results from before the crossover fix are kept in [original-2025](original-2025/README.md).
+- **Population size:** Every experiment uses a population of 10.
 - **Branch and Bound for the relocation problem:** It does not cut branches using a bound yet, so it explores every feasible combination.
 - **Assignment order:** Promotion type and seniority are part of the data, but the algorithms in this repository do not use them yet.
 - **Data:** All experiments use randomly generated data, not real prosecutor data.
@@ -504,6 +519,8 @@ python PerformanceTest.py   # execution time vs. input size
 ```
 cd "Genetic Algorithm/Constraint Job Assignment"
 python PerformanceTest.py   # runs 1 to 100 workers, takes several minutes
+python RunExperiments.py    # factorial, optimum, convergence and runtime experiments, takes a long time
+python PlotExperiments.py   # figures in thesis/New Results
 python -m unittest test_relocation   # tests for the genetic algorithm and the exact solver
 ```
 
