@@ -3,7 +3,7 @@
 | Folder | Content |
 |---|---|
 | [Thesis](Thesis) | Thesis documents in Thai. The complete version, `Thesis_2026.docx` (and `.pdf`), is kept outside this repository because it contains the student ID. The files here are the earlier drafts: `Thesis.docx` is the combined draft (May 2024). The separate chapter files are newer (January 2025). |
-| [New Results](New%20Results) | Result images for the relocation problem with the fixed genetic algorithm (December 2026), used in the thesis |
+| [New Results](New%20Results) | Result images used in the thesis: the relocation problem with the fixed genetic algorithm and the linear equation (December 2026). The two images `runtime with deepcopy` and `runtime after improvement` are the original measurements from development with larger axis labels |
 | [Constraint Ja](Constraint%20Ja) | Older result images for the relocation problem, from before the crossover fix |
 | [Job Assignment](Job%20Assignment) | Result images for the normal job assignment problem |
 | [README Images](README%20Images) | Diagrams and plots from the original README, which were only stored as GitHub attachments |
