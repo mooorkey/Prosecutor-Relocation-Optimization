@@ -42,6 +42,8 @@ def mutation(parents :list[Individual], mutationRate: float) -> list[Individual]
             # Do Mutation
             # chromosome = copy.deepcopy(individual.chromosome)
             chromosome = [Gene(gene.jobid, gene.score, gene.rank, gene.worker) for gene in individual.chromosome]
+            # The same individual can be an elite or be selected more than once, so its capacity must not be changed
+            mutated_jobDatas = [Job(job.jobid, job.name, job.position, job.capacitylist) for job in individual.jobDatas]
             gene_index = random.randint(0, CHROMOSOME_SIZE - 1) # Random Gene index
             gene = chromosome[gene_index]
             # preferencesTemp :list[WorkerJobPreference] = copy.deepcopy(gene.worker.scores)
@@ -51,11 +53,11 @@ def mutation(parents :list[Individual], mutationRate: float) -> list[Individual]
             while preferencesTemp:
                 random_jobIndex = random.choice(range(len(preferencesTemp)))
                 random_job = preferencesTemp[random_jobIndex]
-                prefered_job = next(filter(lambda job : job.jobid == random_job.jobid, individual.jobDatas))
+                prefered_job = next(filter(lambda job : job.jobid == random_job.jobid, mutated_jobDatas))
 
                 # Check for capacity
                 if prefered_job.capacitylist[random_job.rank - 1] > 0:
-                    old_job = next(filter(lambda job : job.jobid == gene.jobid, individual.jobDatas))
+                    old_job = next(filter(lambda job : job.jobid == gene.jobid, mutated_jobDatas))
                     if prefered_job == old_job: # Prevent from duplication
                         preferencesTemp.pop(random_jobIndex)
                         continue
@@ -71,7 +73,7 @@ def mutation(parents :list[Individual], mutationRate: float) -> list[Individual]
             if mutated_gene != None:
                 chromosome[gene_index] = mutated_gene
                 # mutated_individual = Individual(chromosome, copy.deepcopy(individual.jobDatas))
-                mutated_individual = Individual(chromosome, [Job(job.jobid, job.name, job.position, [cap for cap in job.capacitylist]) for job in individual.jobDatas])
+                mutated_individual = Individual(chromosome, mutated_jobDatas)
                 objective, fitnesss = fitness_function(mutated_individual)
                 mutated.append(mutated_individual)
             else:
@@ -106,41 +108,34 @@ def crossover(selected_parents :list[Individual], crossoverRate :float) -> list[
                 if crossover_point2 < crossover_point1:
                     crossover_point1, crossover_point2 = crossover_point2, crossover_point1
 
+                # The offspring start as copies of the parents and are created once, so every swap below is kept
+                offspring1_chromosome = [Gene(c1.jobid, c1.score, c1.rank, c1.worker) for c1 in parent1.chromosome]
+                offspring1_jobDatas = [Job(j1.jobid, j1.name, j1.position, j1.capacitylist) for j1 in parent1.jobDatas]
+                offspring2_chromosome = [Gene(c2.jobid, c2.score, c2.rank, c2.worker) for c2 in parent2.chromosome]
+                offspring2_jobDatas = [Job(j2.jobid, j2.name, j2.position, j2.capacitylist) for j2 in parent2.jobDatas]
+
                 for index in range(crossover_point1, crossover_point2 + 1):
-                    # Check before swapping
-                    gene1 = parent1.chromosome[index]
-                    gene2 = parent2.chromosome[index]
-                    
-                    # offspring1_chromosome = [c1 for c1 in parent1.chromosome] # <-- this way got the same ref/addr
-                    # offspring1_jobDatas = [j1 for j1 in parent1.jobDatas]
-                    # offspring2_chromosome = [c2 for c2 in parent2.chromosome]
-                    # offspring2_jobDatas = [j2 for j2 in parent2.jobDatas]
+                    gene1 = offspring1_chromosome[index]
+                    gene2 = offspring2_chromosome[index]
 
-                    offspring1_chromosome = [Gene(c1.jobid, c1.score, c1.rank, c1.worker) for c1 in parent1.chromosome]
-                    offspring1_jobDatas = [Job(j1.jobid, j1.name, j1.position, j1.capacitylist) for j1 in parent1.jobDatas]
-                    offspring2_chromosome = [Gene(c2.jobid, c2.score, c2.rank, c2.worker) for c2 in parent2.chromosome]
-                    offspring2_jobDatas = [Job(j2.jobid, j2.name, j2.position, j2.capacitylist) for j2 in parent2.jobDatas]
-                    
-
-                    job1 = next(filter(lambda job : job.jobid == gene1.jobid, parent1.jobDatas))
-                    job2 = next(filter(lambda job : job.jobid == gene2.jobid, parent2.jobDatas))
+                    # Each offspring has its own capacity, so the job a worker moves to
+                    # must have a free place in the offspring that receives the gene
+                    offspring1_new_job = offspring1_jobDatas[gene2.jobid - 1]
+                    offspring2_new_job = offspring2_jobDatas[gene1.jobid - 1]
 
                     # Check capacity
-                    if job1.capacitylist[gene2.rank - 1] > 0 and job2.capacitylist[gene1.rank - 1] > 0:
+                    if offspring1_new_job.capacitylist[gene2.rank - 1] > 0 and offspring2_new_job.capacitylist[gene1.rank - 1] > 0:
                         # Perform swapping
                         offspring1_chromosome[index], offspring2_chromosome[index] = gene2, gene1
 
-
                         # Update JobDatas
                         # Increase original job
-                        offspring1_jobDatas[job1.jobid - 1].capacitylist[gene1.rank - 1] += 1
-                        offspring2_jobDatas[job2.jobid - 1].capacitylist[gene2.rank - 1] += 1
+                        offspring1_jobDatas[gene1.jobid - 1].capacitylist[gene1.rank - 1] += 1
+                        offspring2_jobDatas[gene2.jobid - 1].capacitylist[gene2.rank - 1] += 1
                         # Reduce new job
-                        offspring1_jobDatas[job2.jobid - 1].capacitylist[gene2.rank - 1] -= 1
-                        offspring2_jobDatas[job1.jobid - 1].capacitylist[gene1.rank - 1] -= 1
+                        offspring1_new_job.capacitylist[gene2.rank - 1] -= 1
+                        offspring2_new_job.capacitylist[gene1.rank - 1] -= 1
 
-                    else:
-                        pass
                 # Create Individual 
                 offspring1 = Individual(offspring1_chromosome, offspring1_jobDatas)
                 offspring2 = Individual(offspring2_chromosome, offspring2_jobDatas)
@@ -334,7 +329,7 @@ if __name__ == "__main__":
     end = time.perf_counter()
     exec_time = end - start
     print(f'Execution Time : {exec_time:.5f}s')
-    with open("./Benchmarking/ResultListComp.txt", "w") as f:
+    with open("ResultListComp.txt", "w") as f:
         ps = pstats.Stats("profilingResults.cprof", stream=f)
         ps.sort_stats('cumulative')
         ps.print_stats()
