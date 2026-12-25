@@ -1,2 +1,8 @@
 .DS_Store
 __pycache__/
+
+# Kept locally only, because this repository is public:
+# the cover page contains the student ID, and the reference PDF is another
+# author's copyrighted thesis (cited in the README instead).
+thesis/Thesis/หน้าปก.docx
+thesis/Final_Thesis_Reference.pdf
