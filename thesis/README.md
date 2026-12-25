@@ -2,7 +2,7 @@
 
 | Folder | Content |
 |---|---|
-| [Thesis](Thesis) | Thesis documents in Thai. `Thesis_2026.docx` (and `.pdf`) is the complete version. The other files are the earlier drafts: `Thesis.docx` is the combined draft (May 2024). The separate chapter files are newer (January 2025). |
+| [Thesis](Thesis) | Thesis documents in Thai. The complete version, `Thesis_2026.docx` (and `.pdf`), is kept outside this repository because it contains the student ID. The files here are the earlier drafts: `Thesis.docx` is the combined draft (May 2024). The separate chapter files are newer (January 2025). |
 | [New Results](New%20Results) | Result images for the relocation problem with the fixed genetic algorithm (December 2026), used in the thesis |
 | [Constraint Ja](Constraint%20Ja) | Older result images for the relocation problem, from before the crossover fix |
 | [Job Assignment](Job%20Assignment) | Result images for the normal job assignment problem |
@@ -13,10 +13,11 @@
 | [Template](Template) | KMUTNB thesis templates |
 
 ## Status
-`Thesis_2026.docx` has every chapter, the abstracts and the references. Still to do:
+`Thesis_2026.docx` follows the Thai CprE template and has every part it asks for. Still to do:
 
-- Fill in the student ID and the names of the committee and the head of department.
+- Fill in the names of the committee and the head of department.
+- Fill in the author biography (birth date, school, interests, photo).
 - Check the work plan dates (table 1.1) and the acknowledgement.
 - Review by the advisor.
 
-The original cover page and the reference thesis are not in this repository. The cover page contains personal data, and the reference thesis belongs to another author (see [References](../README.md#references)).
+The complete thesis, the original cover page and the reference thesis are not in this repository. The first two contain personal data, and the reference thesis belongs to another author (see [References](../README.md#references)).

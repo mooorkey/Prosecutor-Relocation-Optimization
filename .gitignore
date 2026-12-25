@@ -2,7 +2,9 @@
 __pycache__/
 
 # Kept locally only, because this repository is public:
-# the cover page contains the student ID, and the reference PDF is another
+# the cover page and the complete thesis contain the student ID, and the reference PDF is another
 # author's copyrighted thesis (cited in the README instead).
 thesis/Thesis/หน้าปก.docx
+thesis/Thesis/Thesis_2026.docx
+thesis/Thesis/Thesis_2026.pdf
 thesis/Final_Thesis_Reference.pdf
