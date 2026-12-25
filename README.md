@@ -519,7 +519,7 @@ python PerformanceTest.py   # execution time vs. input size
 ```
 cd "Genetic Algorithm/Constraint Job Assignment"
 python PerformanceTest.py   # runs 1 to 100 workers, takes several minutes
-python RunExperiments.py    # factorial, optimum, convergence and runtime experiments, takes a long time
+python RunExperiments.py    # factorial, optimum, convergence, runtime and plan experiments, takes a long time
 python PlotExperiments.py   # figures in thesis/New Results
 python -m unittest test_relocation   # tests for the genetic algorithm and the exact solver
 ```

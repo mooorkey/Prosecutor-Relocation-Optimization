@@ -5,7 +5,7 @@ creates the figures from those files.
 
 Run from this folder:
     python RunExperiments.py            # all experiments
-    python RunExperiments.py factorial  # only one: factorial, optimum, convergence or runtime
+    python RunExperiments.py factorial  # only one: factorial, optimum, convergence, runtime or plan
 '''
 import contextlib
 import csv
@@ -133,7 +133,21 @@ def runtime():
     save("runtime", rows)
 
 
-EXPERIMENTS = {"runtime": runtime, "convergence": convergence, "optimum": optimum, "factorial": factorial}
+def plan():
+    # The relocation plan of the 13 worker example, from the same run as the convergence experiment with elitism
+    data = (worker_datas, job_datas)
+    best, *_ = run_ga(data, 0.8, 0.8, 0.2, 500, 0)
+    if is_over_capacity(best, data):
+        raise ValueError("The plan is over capacity")
+    rows = []
+    for worker, gene in zip(worker_datas, best.chromosome):
+        choice = worker[3].index([gene.jobid, gene.score, gene.rank]) + 1
+        rows.append(dict(worker=worker[0], current_job=worker[2], current_rank=worker[1], new_job=gene.jobid,
+                         new_rank=gene.rank, choice=choice, score=gene.score, plan_fitness=best.fitness))
+    save("plan", rows)
+
+
+EXPERIMENTS = {"runtime": runtime, "plan": plan, "convergence": convergence, "optimum": optimum, "factorial": factorial}
 
 if __name__ == "__main__":
     RESULT_FOLDER.mkdir(exist_ok=True)
