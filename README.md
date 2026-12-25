@@ -3,6 +3,19 @@ This repository contains a journey of my graduation/final year project called "P
 Basically, it is a job assignment problem but with additional constraints. 
 To solve the problem, I choose 2 popular optimization algorithms including "Branch and Bound" and "Genetic Algorithm" to study, compare, and optimize.
 
+This is my Bachelor thesis in Computer Engineering at King Mongkut's University of Technology North Bangkok (KMUTNB), advised by Asst. Prof. Dr. Phongsak Keeratiwintakorn. The thesis documents (in Thai), poster and result images are in [thesis/](thesis/README.md).
+
+### Contents
+- [Job assignment problem](#job-assignment-problem)
+- [Prosecutor Relocation Problem](#prosecutor-relocation-problemconstraint-job-assignment-problem)
+- [Runtime Optimization](#runtime-optimization)
+- [Factorial Experiment](#factorial-experiment)
+- [Conclusion](#conclusion)
+- [Known limitations](#known-limitations)
+- [Repository structure](#repository-structure)
+- [How to run](#how-to-run)
+- [References](#references)
+
 # Job assignment problem
 ### Problem Definition
 The job assignment problem involves assigning a set of tasks or jobs to a set of agents such that to total cost of assignments is minimized while satisfying certain constraints. 
@@ -80,7 +93,36 @@ The genetic algorithm is an evolutionary optimization technique inspired by natu
   - Mutation: Random changes are applied to some assignments to introduce diversity and expand the solution space. **Swap Mutation** is used to prevent gene duplication within chromosomes, which could violate the constraint. In Swap Mutation, two genes are randomly selected and swapped to maintain valid assignments.
   - Iteration: This process of selection, crossover, and mutation is repeated over multiple generations until a termination condition is met, such as a maximum number of generations or achieving a satisfactory solution.
 - **Result:** The Genetic Algorithm is effective for exploring a large solution space and can efficiently find good solutions. 
--  TODO: Add result pictures of exec time vs input size
+
+On a 5x5 problem, the best solution of each generation can be lost when elitism is not used. With elitism, the best solution is kept once it is found. Both runs reach the optimal cost of 9.
+<p align="center">
+  <img width="450" alt="5x5 without elitism" src="thesis/Job%20Assignment/JA5x5VerifiedNonElite100.png">
+</p>
+<p align="center">
+	<em>5x5 without elitism</em>
+</p>
+<p align="center">
+  <img width="450" alt="5x5 with elitism" src="thesis/Job%20Assignment/JA5x5VerifiedElite100.png">
+</p>
+<p align="center">
+	<em>5x5 with elitism</em>
+</p>
+
+The execution time grows far more slowly than Branch and Bound. A 100x100 problem takes about 0.3 seconds for 100 generations.
+<p align="center">
+  <img width="600" alt="Genetic Algorithm Execution Time vs. Input Size" src="docs/images/ga-job-assignment-runtime.png">
+</p>
+<p align="center">
+	<em>Genetic Algorithm Execution Time vs. Input Size</em>
+</p>
+
+A fast run does not guarantee an optimal solution. On the 100x100 `assign100` data set, the best cost found in 100,000 generations was 488, while the optimal cost is 305.
+<p align="center">
+  <img width="450" alt="Genetic Algorithm on the 100x100 data set" src="thesis/Job%20Assignment/JAtestWithDataset.png">
+</p>
+<p align="center">
+	<em>Genetic Algorithm on the 100x100 data set</em>
+</p>
 
 # Prosecutor Relocation Problem(Constraint Job Assignment Problem)
 ### Problem Definition
@@ -151,7 +193,18 @@ The implemented version of Branch and Bound algorithm for solving prosecutor rel
 - **Approach:** In order to solve the prosecutor relocation problem, one of the constraints is the capacity, so we need to know exactly how much capacity we have left for each job. The process of "clearing slot" is doing by +1 capacity in job_data for each worker job before relocation. By doing "clearing slot" process we know the exact capacity number, now we have to assign worker to their preferred job by exploring their job preferences list, skipping any preferred job that violates the constraint and reducing the capacity of job in job_data once it is assigned.
 - **Limitation:** Similar to the normal one, with the larger data set, it may lead to longer processing time.
 - **Result:** Proved inefficient for large-scale problems. Time complexity grows exponentially.
-- TODO, Add result picture 
+- **Measured time:** With 5 preferences per worker, there are up to 5<sup>n</sup> combinations to explore for n workers. Each extra worker makes it about 5 to 6 times slower.
+
+| Workers | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|
+| Time (s) | 0.12 | 0.66 | 4.09 | 22.5 | 125.9 | 691.7 | 3868.1 |
+
+<p align="center">
+  <img width="600" alt="Branch and Bound Execution Time vs. Input Size" src="docs/images/bnb-relocation-runtime.png">
+</p>
+<p align="center">
+	<em>Branch and Bound Execution Time vs. Input Size</em>
+</p>
 
 #### Genetic Algorithm
 The process that's being added to the loop is keeping elitism. This process preserved the best x% of population and directly propagate to next generation to maintain high quality solution.  
@@ -162,6 +215,10 @@ The process that's being added to the loop is keeping elitism. This process pres
 <p align="center">
 	<em>Genetic Algorithm for Prosecutor Relocation Problem</em>
 </p>
+
+The crossover and mutation are also different from the normal job assignment problem, because several workers can share a job as long as its capacity allows:
+- **Crossover:** Two crossover points are chosen and the genes between them are considered for swapping between the parents, subject to a capacity check. PMX is not needed because a job may appear more than once.
+- **Mutation:** One random worker is moved to another job from their preferences list that still has capacity.
 
 #### Fitness Evaluation
 The fitness value can be calculated by using the objective divided by the maximum possible score that the assignment can be. For example, if we have 13 workers and each worker can choose up to 30 jobs/positions which means the maximum satisfaction score of each worker is 30, the maximum score for the assignment would be 13*30 which is 390 and if the assignment has an objective of 390 this means we have fitness value of 390/390 or 1.0 and that's the best possible case the assignment could be.
@@ -192,6 +249,22 @@ With a bigger population and a variety of assignments, if we do not keep and pre
 </p>
 <p align="center">
 	<em>Keeping Elitsm</em>
+</p>
+
+With 100 workers, the best fitness reached 0.989 (objective 2967 of 3000) at generation 4508 and did not improve in the remaining generations up to 10,000.
+<p align="center">
+  <img width="500" alt="100 workers, 10,000 generations" src="thesis/Constraint%20Ja/100%20optimal.png">
+</p>
+<p align="center">
+	<em>100 workers, 10,000 generations</em>
+</p>
+
+With 1000 workers, 300 generations took about 442 seconds and only reached a fitness of 0.570. The fitness was still increasing, so larger problems need more generations.
+<p align="center">
+  <img width="500" alt="1000 workers, 300 generations" src="thesis/Constraint%20Ja/1000%20test.png">
+</p>
+<p align="center">
+	<em>1000 workers, 300 generations</em>
 </p>
 
 # Runtime Optimization
@@ -330,8 +403,105 @@ As you can see this approach has the same result as the deepcopy, So let's make 
 	<em>Optimized Runtime</em>
 </p>
 
-The execution time at 100 worker has been reduced from ~900 seconds to ~2.5 seconds that's a **~360x** times faster!
+The execution time at 100 workers, with the same test parameters (50 jobs, 30 preferences, population of 10, 500 generations), was reduced in two steps:
 
-TODO: Add a factorial experiment section
+| Version | Time at 100 workers | Speedup |
+|---|---|---|
+| `deepcopy` | ~917 s | 1x |
+| [First list comprehension version](thesis/Constraint%20Ja/project%20list%20comprehension%20500.png) | ~19.6 s | ~47x |
+| Optimized version | ~2.7 s | **~340x** |
 
+The runs may not all have been made on the same computer, so the speedup is approximate.
 
+# Factorial Experiment
+The genetic algorithm has parameters that must be chosen. This experiment measures how much each of them affects the fitness and the execution time.
+
+### Setup
+| Factor | Levels |
+|---|---|
+| Crossover rate | 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 |
+| Mutation rate | 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 |
+| Elite percentage | 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 |
+| Data size (workers = jobs) | 50, 100, 150, 200 |
+
+Every combination was run once, 864 runs in total, with a population of 10, 1000 generations and 30 preferences per worker. The final fitness is the average fitness of the last generation. The results are in [ga_experiment_results_final.csv](Genetic%20Algorithm/Constraint%20Job%20Assignment/factorial_design_result/ga_experiment_results_final.csv).
+
+### Effect on fitness
+<p align="center">
+  <img width="900" alt="Factorial Effect on Fitness" src="thesis/Constraint%20Ja/factorial%20effect%20for%20fitness.png">
+</p>
+<p align="center">
+	<em>Factorial Effect on Fitness</em>
+</p>
+
+### Effect on execution time
+<p align="center">
+  <img width="900" alt="Factorial Effect on Execution Time" src="thesis/Constraint%20Ja/factorial%20effect%20for%20time.png">
+</p>
+<p align="center">
+	<em>Factorial Effect on Execution Time</em>
+</p>
+
+### Result
+Averages over all runs, when each factor goes from 0.3 to 0.8:
+
+| Factor | Fitness | Execution time |
+|---|---|---|
+| Crossover rate | 0.884 → 0.884 | 3.95 s → 12.59 s |
+| Mutation rate | 0.861 → 0.898 | 7.97 s → 8.66 s |
+| Elite percentage | 0.916 → 0.821 | 14.03 s → 2.81 s |
+
+- **Crossover rate** does not change the fitness, but makes the algorithm slower. See [Known limitations](#known-limitations) for the likely reason.
+- **Mutation rate** improves the fitness for almost no extra time, and matters more as the data size grows.
+- **Elite percentage** is a trade-off. Keeping more elites is faster, but the fitness drops because fewer new solutions are created.
+- **Data size** has the largest effect. The average fitness drops from 0.956 at 50 workers to 0.821 at 200 workers with the same number of generations.
+
+Within the tested range, a low crossover rate, a high mutation rate and a low elite percentage give the best balance.
+
+# Conclusion
+- **Branch and Bound** finds the optimal solution, but the execution time grows exponentially. In the relocation problem, 11 workers with 5 preferences already took more than an hour.
+- **Genetic Algorithm** handles hundreds of workers and can be stopped at any time, but it does not guarantee the optimal solution. The quality depends on the number of generations and the parameters.
+- Replacing `deepcopy` with list comprehension had a much larger effect on the execution time than any of the parameters.
+
+# Known limitations
+- **Crossover in the relocation problem:** The offspring are created again from the parents for every gene, so at most the last swap is kept. In a test, about 95% of the offspring were identical to a parent. This is likely why the crossover rate has no effect on the fitness.
+- **Capacity in the relocation problem:** The crossover checks the capacity of the wrong job, so a solution can sometimes exceed the capacity of a job. This happened in 3 of 9 test runs.
+- **Branch and Bound for the relocation problem:** It does not cut branches using a bound yet, so it explores every feasible combination.
+- **Assignment order:** Promotion type and seniority are part of the data, but the algorithms in this repository do not use them yet.
+- **Data:** All experiments use randomly generated data, not real prosecutor data.
+
+# Repository structure
+| Folder | Content |
+|---|---|
+| [Branch and Bound/Job Assignment Problem](Branch%20and%20Bound/Job%20Assignment%20Problem) | Branch and Bound for the normal job assignment problem |
+| [Branch and Bound/Constraint Job Assignment Problem](Branch%20and%20Bound/Constraint%20Job%20Assignment%20Problem) | Branch and Bound for the relocation problem |
+| [Genetic Algorithm/Linear Equation](Genetic%20Algorithm/Linear%20Equation) | First study of the genetic algorithm, solving `2a+4b+3c-2d=41` |
+| [Genetic Algorithm/Job Assignment](Genetic%20Algorithm/Job%20Assignment) | Genetic algorithm for the normal job assignment problem |
+| [Genetic Algorithm/Constraint Job Assignment](Genetic%20Algorithm/Constraint%20Job%20Assignment) | Genetic algorithm for the relocation problem and the factorial experiment |
+| [thesis](thesis/README.md) | Thesis documents, poster and result images |
+
+The original working repositories are [ProjectI](https://github.com/mooorkey/ProjectI) (Branch and Bound) and [Project-II](https://github.com/mooorkey/Project-II) (Genetic Algorithm).
+
+# How to run
+The scripts need Python 3.10 or newer. The factorial experiment notebook needs Python 3.12 or newer.
+```
+pip install numpy matplotlib pandas notebook
+```
+Run each script from its own folder:
+```
+cd "Branch and Bound/Job Assignment Problem"
+python BranchAndBound.py
+```
+```
+cd "Genetic Algorithm/Job Assignment"
+python GALoop.py            # solve the example and plot each generation
+python PerformanceTest.py   # execution time vs. input size
+```
+```
+cd "Genetic Algorithm/Constraint Job Assignment"
+python PerformanceTest.py   # runs 1 to 100 workers, takes several minutes
+```
+
+# References
+1. K. Phalapanyakoon, "Route Planning of Heterogeneous Unmanned Aerial Vehicles with Recharging under Mission Time and Carrying Payload Constraints", Ph.D. thesis, King Mongkut's University of Technology Thonburi, 2022.
+2. [Elitism in Evolutionary Algorithms](https://www.baeldung.com/cs/elitism-in-evolutionary-algorithms), Baeldung.
